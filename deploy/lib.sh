@@ -44,8 +44,8 @@ load_env() {
     local sanitized="$TMP_DIR/env.sanitized"
     tr -d '\r' < "$ENV_FILE" > "$sanitized"
     chmod 600 "$sanitized"
-    # shellcheck source=/dev/null
     set -a
+    # shellcheck source=/dev/null
     source "$sanitized"
     set +a
 }
@@ -83,8 +83,8 @@ load_secrets() {
         local sanitized="$TMP_DIR/secrets.sanitized"
         tr -d '\r' < "$SECRETS_FILE" > "$sanitized"
         chmod 600 "$sanitized"
-        # shellcheck source=/dev/null
         set -a
+        # shellcheck source=/dev/null
         source "$sanitized"
         set +a
     fi
@@ -164,7 +164,6 @@ upload_project() {
         --exclude='./.deploy-secrets' \
         --exclude='./app.env' \
         --exclude='./tests' \
-        --exclude='./docs' \
         --exclude='./data' \
         --exclude='./.pytest_cache' \
         --exclude='*/__pycache__' \

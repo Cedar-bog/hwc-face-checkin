@@ -1,16 +1,16 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}人脸签到{% endblock %}</title>
-  {% block head %}{% endblock %}
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}人脸签到{% endblock %}</title>
+    {% block head %}{% endblock %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
 </head>
 <body>
-  <main class="page {% block page_class %}{% endblock %}">
+<main class="page {% block page_class %}{% endblock %}">
     {% block content %}{% endblock %}
-  </main>
-  {% block scripts %}{% endblock %}
+</main>
+{% block scripts %}{% endblock %}
 </body>
 </html>

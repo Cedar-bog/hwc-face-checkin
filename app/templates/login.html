@@ -2,17 +2,17 @@
 {% block title %}管理员登录{% endblock %}
 {% block content %}
 <section class="card narrow">
-  <h1>管理员登录</h1>
-  <form id="login-form">
-    <label>用户名
-      <input name="username" autocomplete="username" required>
-    </label>
-    <label>密码
-      <input name="password" type="password" autocomplete="current-password" required>
-    </label>
-    <button type="submit">登录</button>
-    <p id="login-error" class="error" role="alert"></p>
-  </form>
+    <h1>管理员登录</h1>
+    <form id="login-form">
+        <label>用户名
+            <input name="username" autocomplete="username" required>
+        </label>
+        <label>密码
+            <input name="password" type="password" autocomplete="current-password" required>
+        </label>
+        <button type="submit">登录</button>
+        <p id="login-error" class="error" role="alert"></p>
+    </form>
 </section>
 {% endblock %}
 {% block scripts %}

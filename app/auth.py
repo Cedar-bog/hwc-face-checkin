@@ -104,10 +104,10 @@ def login():
     ip = request.remote_addr or ""
 
     if (
-        not username
-        or not password
-        or len(username) > 32
-        or len(password.encode("utf-8")) > 72
+            not username
+            or not password
+            or len(username) > 32
+            or len(password.encode("utf-8")) > 72
     ):
         login_limiter.record_failure(ip, username[:32])
         return jsonify(error="invalid_credentials"), 401
@@ -119,7 +119,7 @@ def login():
     ).scalar_one_or_none()
 
     if admin is None or not bcrypt.checkpw(
-        password.encode("utf-8"), admin.password_hash.encode("utf-8")
+            password.encode("utf-8"), admin.password_hash.encode("utf-8")
     ):
         login_limiter.record_failure(ip, username)
         return jsonify(error="invalid_credentials"), 401

@@ -1,97 +1,98 @@
 {% extends "base.html" %}
 {% block title %}管理后台{% endblock %}
-{% block head %}<meta name="csrf-token" content="{{ csrf_token }}">{% endblock %}
+{% block head %}
+<meta name="csrf-token" content="{{ csrf_token }}">{% endblock %}
 {% block page_class %}wide{% endblock %}
 {% block content %}
 <header class="admin-header">
-  <h1>管理后台</h1>
-  <div class="row tight">
-    <span class="muted">{{ username }}</span>
-    <button id="logout" class="secondary" type="button">退出</button>
-  </div>
+    <h1>管理后台</h1>
+    <div class="row tight">
+        <span class="muted">{{ username }}</span>
+        <button id="logout" class="secondary" type="button">退出</button>
+    </div>
 </header>
 
 <div class="admin-grid">
-  <section class="card">
-    <header class="row">
-      <h2>人员库</h2>
-      <span id="persons-total" class="muted"></span>
-    </header>
+    <section class="card">
+        <header class="row">
+            <h2>人员库</h2>
+            <span id="persons-total" class="muted"></span>
+        </header>
 
-    <form id="person-form" class="form-grid">
-      <label>姓名
-        <input name="name" maxlength="32" required>
-      </label>
-      <label>学号
-        <input name="student_no" maxlength="32" required>
-      </label>
-      <label>班级或部门
-        <input name="dept" maxlength="64">
-      </label>
-      <label>标准照
-        <input name="photo" type="file" accept="image/*" required>
-      </label>
-      <button type="submit">录入人员</button>
-    </form>
-    <p id="person-message" class="error" role="alert"></p>
+        <form id="person-form" class="form-grid">
+            <label>姓名
+                <input name="name" maxlength="32" required>
+            </label>
+            <label>学号
+                <input name="student_no" maxlength="32" required>
+            </label>
+            <label>班级或部门
+                <input name="dept" maxlength="64">
+            </label>
+            <label>标准照
+                <input name="photo" type="file" accept="image/*" required>
+            </label>
+            <button type="submit">录入人员</button>
+        </form>
+        <p id="person-message" class="error" role="alert"></p>
 
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>照片</th>
-            <th>姓名</th>
-            <th>学号</th>
-            <th>部门</th>
-            <th>录入时间</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody id="persons-body"></tbody>
-      </table>
-    </div>
-    <div class="pager">
-      <button id="persons-prev" class="secondary" type="button">上一页</button>
-      <span id="persons-page" class="muted"></span>
-      <button id="persons-next" class="secondary" type="button">下一页</button>
-    </div>
-  </section>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>照片</th>
+                    <th>姓名</th>
+                    <th>学号</th>
+                    <th>部门</th>
+                    <th>录入时间</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody id="persons-body"></tbody>
+            </table>
+        </div>
+        <div class="pager">
+            <button id="persons-prev" class="secondary" type="button">上一页</button>
+            <span id="persons-page" class="muted"></span>
+            <button id="persons-next" class="secondary" type="button">下一页</button>
+        </div>
+    </section>
 
-  <section class="card">
-    <header class="row">
-      <h2>签到记录</h2>
-      <span id="checkins-total" class="muted"></span>
-    </header>
+    <section class="card">
+        <header class="row">
+            <h2>签到记录</h2>
+            <span id="checkins-total" class="muted"></span>
+        </header>
 
-    <div class="toolbar">
-      <label>日期
-        <input id="checkin-date" type="date">
-      </label>
-      <button id="checkin-filter" type="button">查询</button>
-      <button id="checkin-reset" class="secondary" type="button">全部</button>
-    </div>
-    <p id="checkin-message" class="error" role="alert"></p>
+        <div class="toolbar">
+            <label>日期
+                <input id="checkin-date" type="date">
+            </label>
+            <button id="checkin-filter" type="button">查询</button>
+            <button id="checkin-reset" class="secondary" type="button">全部</button>
+        </div>
+        <p id="checkin-message" class="error" role="alert"></p>
 
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>照片</th>
-            <th>姓名</th>
-            <th>学号</th>
-            <th>相似度</th>
-            <th>签到时间</th>
-          </tr>
-        </thead>
-        <tbody id="checkins-body"></tbody>
-      </table>
-    </div>
-    <div class="pager">
-      <button id="checkins-prev" class="secondary" type="button">上一页</button>
-      <span id="checkins-page" class="muted"></span>
-      <button id="checkins-next" class="secondary" type="button">下一页</button>
-    </div>
-  </section>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>照片</th>
+                    <th>姓名</th>
+                    <th>学号</th>
+                    <th>相似度</th>
+                    <th>签到时间</th>
+                </tr>
+                </thead>
+                <tbody id="checkins-body"></tbody>
+            </table>
+        </div>
+        <div class="pager">
+            <button id="checkins-prev" class="secondary" type="button">上一页</button>
+            <span id="checkins-page" class="muted"></span>
+            <button id="checkins-next" class="secondary" type="button">下一页</button>
+        </div>
+    </section>
 </div>
 {% endblock %}
 {% block scripts %}

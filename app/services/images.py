@@ -55,7 +55,7 @@ def normalize_image(data: bytes, max_bytes: int, max_side: int) -> bytes:
 
 def _flatten_to_rgb(image: Image.Image) -> Image.Image:
     if image.mode in {"RGBA", "LA"} or (
-        image.mode == "P" and "transparency" in image.info
+            image.mode == "P" and "transparency" in image.info
     ):
         rgba = image.convert("RGBA")
         background = Image.new("RGB", rgba.size, (255, 255, 255))

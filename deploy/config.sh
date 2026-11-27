@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# shellcheck disable=SC2034
 # Fixed project configuration. Do not put these values in .env.
 
 REGION="cn-north-4"

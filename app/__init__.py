@@ -31,8 +31,8 @@ def create_app(test_config=None) -> Flask:
     app.register_blueprint(checkins_bp)
 
     for config_key, extension_key in (
-        ("FACE_SERVICE", "face_service"),
-        ("STORAGE", "storage"),
+            ("FACE_SERVICE", "face_service"),
+            ("STORAGE", "storage"),
     ):
         if config_key in app.config:
             app.extensions[extension_key] = app.config[config_key]
