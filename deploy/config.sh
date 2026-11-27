@@ -2,7 +2,7 @@
 # Fixed project configuration. Do not put these values in .env.
 
 REGION="cn-north-4"
-FRS_ENDPOINT="frs.cn-north-4.myhuaweicloud.com"
+FRS_ENDPOINT="face.cn-north-4.myhuaweicloud.com"
 OBS_ENDPOINT="obs.cn-north-4.myhuaweicloud.com"
 OBS_PUBLIC_ENDPOINT="obs.cn-north-4.myhuaweicloud.com"
 FACE_SET_NAME="face_checkin_set"

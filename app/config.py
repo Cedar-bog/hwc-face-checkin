@@ -35,7 +35,7 @@ class Config:
     HUAWEICLOUD_PROJECT_ID = os.environ.get("HUAWEICLOUD_PROJECT_ID", "")
 
     FRS_ENDPOINT = os.environ.get(
-        "FRS_ENDPOINT", "frs.cn-north-4.myhuaweicloud.com"
+        "FRS_ENDPOINT", "face.cn-north-4.myhuaweicloud.com"
     )
     FRS_FACE_SET_NAME = os.environ.get("FRS_FACE_SET_NAME", "face_checkin_set")
     FRS_SIMILARITY_THRESHOLD = float(

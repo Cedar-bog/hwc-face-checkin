@@ -24,7 +24,6 @@ from huaweicloudsdkfrs.v2.model import (
     FaceDetectBase64Req,
     FaceSearchBase64Req,
     SearchFaceByBase64Request,
-    ShowFaceSetRequest,
 )
 from huaweicloudsdkfrs.v2.region.frs_region import FrsRegion
 
@@ -89,15 +88,6 @@ class FrsFaceService:
         self.timeout = timeout
 
     def ensure_face_set(self) -> None:
-        try:
-            self._client.show_face_set(
-                ShowFaceSetRequest(face_set_name=self.face_set_name)
-            )
-            return
-        except ClientRequestException as exc:
-            if not _is_face_set_missing(exc):
-                raise FaceError(_map_client_error(exc), _detail(exc)) from exc
-
         try:
             self._client.create_face_set(
                 CreateFaceSetRequest(
@@ -236,10 +226,6 @@ def _map_client_error(exc: ClientRequestException) -> str:
     if exc.status_code >= 500:
         return "service_unavailable"
     return "service_error"
-
-
-def _is_face_set_missing(exc: ClientRequestException) -> bool:
-    return exc.status_code == 404 or (exc.error_code or "").endswith("0501")
 
 
 def _is_face_set_conflict(exc: ClientRequestException) -> bool:
