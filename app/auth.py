@@ -103,7 +103,13 @@ def login():
     password = str(data.get("password", ""))
     ip = request.remote_addr or ""
 
-    if not username or not password:
+    if (
+        not username
+        or not password
+        or len(username) > 32
+        or len(password.encode("utf-8")) > 72
+    ):
+        login_limiter.record_failure(ip, username[:32])
         return jsonify(error="invalid_credentials"), 401
     if not login_limiter.allow(ip, username):
         return jsonify(error="too_many_attempts"), 429

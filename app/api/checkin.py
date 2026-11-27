@@ -11,6 +11,7 @@ from ..services import get_face_service, get_storage
 from ..services.concurrency import get_frs_limiter
 from ..services.faces import FaceError
 from ..services.images import ImageError, normalize_image
+from ..ratelimit import get_checkin_limiter
 from ..services.storage import StorageError
 from ..utils.time import CN_TZ, to_iso
 
@@ -19,6 +20,15 @@ bp = Blueprint("checkin", __name__, url_prefix="/api")
 
 @bp.post("/checkin")
 def checkin():
+    rate_limiter = get_checkin_limiter()
+    if not rate_limiter.allow(request.remote_addr or "unknown"):
+        response = jsonify(error="too_many_requests")
+        response.status_code = 429
+        response.headers["Retry-After"] = str(
+            current_app.config["CHECKIN_RATE_WINDOW"]
+        )
+        return response
+
     photo = request.files.get("photo")
     if photo is None:
         return jsonify(error="photo_required"), 400

@@ -37,6 +37,8 @@ def app(fake_face, fake_storage):
             "STORAGE": fake_storage,
             "FRS_MAX_CONCURRENCY": 1,
             "CHECKIN_IDEMPOTENCY_SECONDS": 60,
+            "CHECKIN_RATE_LIMIT": 2,
+            "CHECKIN_RATE_WINDOW": 60,
         }
     )
     with application.app_context():

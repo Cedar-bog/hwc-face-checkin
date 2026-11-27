@@ -37,10 +37,15 @@ def create_app(test_config=None) -> Flask:
         if config_key in app.config:
             app.extensions[extension_key] = app.config[config_key]
 
+    from .ratelimit import SlidingWindowLimiter
     from .services.concurrency import ConcurrencyLimiter
 
     app.extensions["frs_limiter"] = ConcurrencyLimiter(
         app.config["FRS_MAX_CONCURRENCY"]
+    )
+    app.extensions["checkin_limiter"] = SlidingWindowLimiter(
+        app.config["CHECKIN_RATE_LIMIT"],
+        app.config["CHECKIN_RATE_WINDOW"],
     )
 
     _configure_logging(app)
@@ -72,6 +77,22 @@ def create_app(test_config=None) -> Flask:
         if request.path.startswith("/api/"):
             return jsonify(error="internal_error"), 500
         return "Internal server error", 500
+
+    @app.after_request
+    def security_headers(response):
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("X-Frame-Options", "DENY")
+        response.headers.setdefault("Referrer-Policy", "same-origin")
+        response.headers.setdefault(
+            "Content-Security-Policy",
+            "default-src 'self'; base-uri 'self'; object-src 'none'; "
+            "frame-ancestors 'none'; img-src 'self' https: data: blob:; "
+            "script-src 'self'; style-src 'self'; connect-src 'self'; "
+            "form-action 'self'",
+        )
+        if request.path.startswith(("/api/", "/admin", "/login")):
+            response.headers["Cache-Control"] = "no-store"
+        return response
 
     return app
 

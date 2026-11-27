@@ -59,3 +59,5 @@ class Config:
     CHECKIN_IDEMPOTENCY_SECONDS = int(
         os.environ.get("CHECKIN_IDEMPOTENCY_SECONDS", "60")
     )
+    CHECKIN_RATE_LIMIT = int(os.environ.get("CHECKIN_RATE_LIMIT", "20"))
+    CHECKIN_RATE_WINDOW = int(os.environ.get("CHECKIN_RATE_WINDOW", "60"))

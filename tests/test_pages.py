@@ -17,3 +17,5 @@ def test_admin_page_renders_after_login(client, admin):
     assert "人员库".encode() in response.data
     assert "签到记录".encode() in response.data
     assert b"admin.js" in response.data
+    assert b'name="csrf-token"' in response.data
+    assert b"window.CSRF_TOKEN" not in response.data

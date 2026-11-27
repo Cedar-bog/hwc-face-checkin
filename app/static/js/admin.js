@@ -1,4 +1,5 @@
-const csrfToken = window.CSRF_TOKEN || "";
+const csrfMeta = document.querySelector('meta[name="csrf-token"]');
+const csrfToken = csrfMeta ? csrfMeta.content : "";
 
 const personsBody = document.getElementById("persons-body");
 const personsTotal = document.getElementById("persons-total");
