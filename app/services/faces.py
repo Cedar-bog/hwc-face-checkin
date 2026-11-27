@@ -19,7 +19,6 @@ from huaweicloudsdkfrs.v2.model import (
     CreateFaceSetReq,
     CreateFaceSetRequest,
     DeleteFaceByFaceIdRequest,
-    DeleteFaceSetRequest,
     DetectFaceByBase64Request,
     FaceDetectBase64Req,
     FaceSearchBase64Req,
@@ -65,14 +64,14 @@ class FaceService(Protocol):
 
 class FrsFaceService:
     def __init__(
-        self,
-        region: str,
-        endpoint: str,
-        ak: str,
-        sk: str,
-        face_set_name: str,
-        timeout: float = 3,
-        project_id: str = "",
+            self,
+            region: str,
+            endpoint: str,
+            ak: str,
+            sk: str,
+            face_set_name: str,
+            timeout: float = 3,
+            project_id: str = "",
     ):
         self._credentials = BasicCredentials(ak, sk, project_id or None)
         self._region = region
@@ -125,12 +124,13 @@ class FrsFaceService:
                 continue
             quality = None
             if face.attributes and face.attributes.quality:
-                quality = face.attributes.quality.total_score
+                score = face.attributes.quality.total_score
+                quality = float(score) if score is not None else None
             faces.append(
                 DetectedFace(
                     width=int(box.width or 0),
                     height=int(box.height or 0),
-                    quality=float(quality) if quality is not None else None,
+                    quality=quality,
                 )
             )
         return faces
@@ -180,19 +180,6 @@ class FrsFaceService:
                 return
             raise
 
-    def delete_face_set(self) -> None:
-        client = self._build_client(max(self.timeout, 15))
-        try:
-            client.delete_face_set(
-                DeleteFaceSetRequest(face_set_name=self.face_set_name)
-            )
-        except ClientRequestException as exc:
-            if exc.status_code == 404 or (exc.error_code or "").endswith("0501"):
-                return
-            raise FaceError(_map_client_error(exc), _detail(exc)) from exc
-        except SdkException as exc:
-            raise FaceError("service_unavailable", str(exc)) from exc
-
     def _call(self, func):
         last_error: Exception | None = None
         for attempt in range(2):
@@ -238,9 +225,9 @@ def _map_client_error(exc: ClientRequestException) -> str:
 def _is_face_set_conflict(exc: ClientRequestException) -> bool:
     code = exc.error_code or ""
     return (
-        exc.status_code == 409
-        or code.endswith("0301")
-        or code.endswith("0502")
+            exc.status_code == 409
+            or code.endswith("0301")
+            or code.endswith("0502")
     )
 
 
