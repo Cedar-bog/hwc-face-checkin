@@ -123,16 +123,16 @@ ssh_run() {
 
 ssh_test() {
     log "测试 SSH 连接 $DEPLOY_USER@$DEPLOY_HOST:$SSH_PORT"
-    ssh_run "true" || die "SSH 连接失败，检查 DEPLOY_HOST、DEPLOY_USER、DEPLOY_SSH_KEY 和安全组 22"
+    ssh_run "true" < /dev/null || die "SSH 连接失败，检查 DEPLOY_HOST、DEPLOY_USER、DEPLOY_SSH_KEY 和安全组 22"
 }
 
 detect_remote_sudo() {
     local uid
-    uid="$(ssh_run 'id -u')"
+    uid="$(ssh_run 'id -u' < /dev/null)"
     if [ "$uid" = "0" ]; then
         REMOTE_SUDO=""
     else
-        if ssh_run "sudo -n true" >/dev/null 2>&1; then
+        if ssh_run "sudo -n true" < /dev/null >/dev/null 2>&1; then
             REMOTE_SUDO="sudo"
         else
             die "远端用户 $DEPLOY_USER 不是 root，也没有免密 sudo。请改用 root 或配置免密 sudo"
@@ -150,7 +150,7 @@ docker_cmd() {
 
 prepare_remote_dir() {
     log "准备远端目录 $REMOTE_DIR"
-    ssh_run "$REMOTE_SUDO mkdir -p '$REMOTE_DIR' && $REMOTE_SUDO chown '$DEPLOY_USER' '$REMOTE_DIR'"
+    ssh_run "$REMOTE_SUDO mkdir -p '$REMOTE_DIR' && $REMOTE_SUDO chown '$DEPLOY_USER' '$REMOTE_DIR'" < /dev/null
 }
 
 upload_project() {
@@ -214,7 +214,7 @@ run_remote_script() {
     local script="$1"
     shift
     log "执行远端脚本 $script"
-    ssh_run "cd '$REMOTE_DIR' && $* bash deploy/remote/$script"
+    ssh_run "cd '$REMOTE_DIR' && $* bash deploy/remote/$script" < /dev/null
 }
 
 print_summary() {

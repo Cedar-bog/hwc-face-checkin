@@ -101,9 +101,11 @@ bash deploy/install.sh
 
 ```bash
 bash deploy/teardown.sh
+# 非交互执行
+bash deploy/teardown.sh --yes
 ```
 
-脚本清理容器、数据库卷、OBS 桶和 FRS 人脸库。ECS、EIP、安全组需要到控制台手工删除。
+脚本清理容器、数据库卷、OBS 桶和 FRS 人脸库。ECS、EIP、云硬盘和安全组需要到控制台手工删除。
 
 ## 本地测试
 
