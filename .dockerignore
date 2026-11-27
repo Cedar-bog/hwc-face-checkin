@@ -5,7 +5,6 @@
 .deploy-secrets
 app.env
 tests
-docs
 data
 __pycache__
 *.pyc

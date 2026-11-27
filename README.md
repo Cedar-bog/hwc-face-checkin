@@ -2,23 +2,6 @@
 
 课堂和活动签到系统。参与者在手机网页拍照上传，服务端调用华为云 FRS 在已录入的人脸库中检索，命中后写入签到记录。管理员在另一个页面维护人员库和查看签到记录。
 
-设计说明见 `docs/设计文档.md`，部署步骤见 `docs/部署手册.md`，验收步骤见 `docs/验收清单.md`。
-
-## 当前状态
-
-| 模块 | 状态 |
-|---|---|
-| 本地推送部署脚本 | 已完成 |
-| 健康检查、MySQL 连接、建表、管理员初始化 | 已完成 |
-| 登录、会话、CSRF | 已完成 |
-| 人员库、FRS、OBS | 已完成，真云已验证 |
-| 签到、并发限制、幂等窗口 | 已完成，真云已验证 |
-| 签到记录查询 | 已完成 |
-| 手机端和管理端页面 | 已完成，待手机实测 |
-| 限流、安全响应头、输入边界 | 已完成 |
-
-AK 和 SK 可以先留空，此时部署仍能完成，`/healthz` 和登录可用，但人员库、签到和云资源初始化会跳过。填写 AK 和 SK 后重新执行部署，脚本会自动创建 OBS 桶和 FRS 人脸库。
-
 ## 部署方式
 
 部署由操作者机器发起，服务器不 clone 仓库。脚本读取本地 `.env`，通过 SSH 上传运行时代码并在远端执行 Docker Compose。
@@ -37,38 +20,54 @@ ECS /opt/hwc-face-checkin
   app + mysql
 ```
 
-### 1. 准备服务器
+部署脚本：
 
-- 华为云 ECS，Ubuntu 22.04，2 核 4 GB，x86_64
-- 弹性公网 IP
-- 安全组放通 22 和 80
-- 使用 SSH 密钥登录，推荐 root 用户
+| 文件                         | 作用                                     |
+|------------------------------|------------------------------------------|
+| `deploy/install.sh`          | 本地部署入口                             |
+| `deploy/config.sh`           | 固定配置，区域、终端节点、端口、人脸库名 |
+| `deploy/lib.sh`              | SSH、打包、生成密钥等公共函数            |
+| `deploy/smoke.sh`            | 部署后的公网检查                         |
+| `deploy/remote/bootstrap.sh` | 远端安装 Docker、配置镜像加速            |
+| `deploy/remote/deploy.sh`    | 远端构建、启动、初始化、健康检查         |
 
-### 2. 填写本地配置
+## 需要开通和准备
+
+| 项目       | 要求                                                                                                                       |
+|------------|----------------------------------------------------------------------------------------------------------------------------|
+| 华为云账号 | 已实名认证，账户余额大于 0，未欠费                                                                                         |
+| 区域       | 华北-北京四 `cn-north-4`                                                                                                   |
+| FRS        | 开通人脸检测 V2、人脸搜索 V2、添加人脸 V2、删除人脸 V2、人脸库资源管理；完成 OBS 委托授权；IAM 用户需在 FRS 开通管理中授权 |
+| OBS        | 私有读桶，标准存储；部署脚本会自动创建；IAM 用户需要 OBS 权限                                                              |
+| ECS        | Ubuntu 22.04，2 核 4 GB，x86_64，系统盘 40 GB，绑定弹性公网 IP，SSH 密钥登录                                               |
+| 安全组     | 入方向放通 22 和 80，出方向保持默认                                                                                        |
+| IAM        | 编程访问用户，授予 `FRS FullAccess`、`OBS FullAccess`、`IAM ReadOnlyAccess`，并提供 AK 和 SK                               |
+| SWR        | 可选，提供 Docker 镜像加速器地址                                                                                           |
+
+OBS、FRS、ECS 必须使用同一区域。
+
+## 1. 填写本地配置
 
 ```bash
 cp .env.example .env
 ```
 
-编辑 `.env`，只填 5 项：
+编辑 `.env`，填写：
 
 ```bash
-DEPLOY_HOST=1.2.3.4
+DEPLOY_HOST=
 DEPLOY_USER=root
-DEPLOY_SSH_KEY=~/.ssh/hwc.pem
+DEPLOY_SSH_KEY=
 HUAWEICLOUD_AK=
 HUAWEICLOUD_SK=
 ```
 
-固定配置在 `deploy/config.sh`，生成的密钥在 `.deploy-secrets`，两者都不需要手工编辑。
+可选：`DOCKER_REGISTRY_MIRROR` 填 SWR 镜像加速器地址。ECS 使用 `ubuntu` 用户时，`DEPLOY_USER` 改为 `ubuntu` 并配置免密
+sudo。
 
-如果拉取 Docker 镜像很慢，在 `.env` 增加一行华为云 SWR 镜像加速器地址：
+固定配置在 `deploy/config.sh`，生成的密码和桶名保存在 `.deploy-secrets`。
 
-```bash
-DOCKER_REGISTRY_MIRROR=从 SWR 控制台复制的地址
-```
-
-### 3. 部署
+## 2. 部署
 
 ```bash
 bash deploy/install.sh
@@ -82,72 +81,35 @@ bash deploy/install.sh
 4. 在远端安装 Docker 和 Compose
 5. 构建镜像，启动 MySQL
 6. 建表，创建管理员
-7. 启动应用并等待健康检查
-8. 从本地检查公网访问
+7. 创建 OBS 桶和 FRS 人脸库
+8. 启动应用，等待健康检查
+9. 从本地检查公网访问、签到页、管理员登录和云服务连通性
 
-部署成功后输出访问地址和管理员密码。
+首次部署会安装 Docker、拉取镜像、安装 Python 依赖，2 核 4 GB 机器大约需要几分钟。
 
-### 4. 查看和更新
+成功后会输出访问地址、管理地址、管理员用户名和密码。管理员密码同时保存在本地 `.deploy-secrets`。
+
+## 3. 验证
+
+1. 浏览器打开 `http://<ECS公网IP>/healthz`，返回 `{"status":"ok","database":"ok"}`。
+2. 打开 `http://<ECS公网IP>/admin`，使用输出的管理员账号登录。
+3. 在管理页录入姓名、学号和标准照。
+4. 手机浏览器打开 `http://<ECS公网IP>/`，拍照上传完成签到。
+5. 管理页查看签到记录和照片。
+
+## 4. 更新部署
+
+修改代码后执行同一条命令：
 
 ```bash
-# 查看日志
-ssh -i ~/.ssh/hwc.pem root@1.2.3.4 "cd /opt/hwc-face-checkin && docker compose logs -f app"
-
-# 修改代码后重新部署，数据库数据保留
 bash deploy/install.sh
 ```
 
-### 5. 清理
-
-```bash
-bash deploy/teardown.sh
-# 非交互执行
-bash deploy/teardown.sh --yes
-```
-
-脚本清理容器、数据库卷、OBS 桶和 FRS 人脸库。ECS、EIP、云硬盘和安全组需要到控制台手工删除。
-
-## 本地测试
-
-本地只跑单元测试，不承担项目运行。测试使用 SQLite 和假服务，不需要 Docker，也不需要华为云。
-
-```bash
-python3.11 -m venv .venv-test
-.venv-test/bin/pip install -r requirements-dev.txt
-.venv-test/bin/pytest
-```
-
-如果要指定解释器版本：
-
-```bash
-uv venv /tmp/hwc-face-checkin-venv --python 3.11
-uv pip install --python /tmp/hwc-face-checkin-venv/bin/python -r requirements-dev.txt
-/tmp/hwc-face-checkin-venv/bin/pytest
-```
-
-## 目录
-
-```
-app/                  Flask 应用
-scripts/              初始化、自检、清理脚本
-tests/                pytest
-deploy/
-  config.sh           固定配置
-  lib.sh              本地部署公共函数
-  install.sh          本地部署入口
-  smoke.sh            本地验收
-  teardown.sh         本地清理入口
-  remote/             远端执行脚本
-docs/                 设计文档和部署手册
-Dockerfile
-compose.yaml
-gunicorn.conf.py
-wsgi.py
-```
+脚本会重新上传代码、构建镜像、重启应用。MySQL 数据卷保留，管理员和已录入人员不会丢失。
 
 ## 运行约束
 
-- 运行时只支持 Docker Compose 加 MySQL，不使用 SQLite。
+- 运行时使用 Docker Compose 加 MySQL。
 - 云服务区域固定为华北-北京四 `cn-north-4`，OBS、FRS、ECS 必须同区域。
-- 监听公网 HTTP 80，不配置域名和 HTTPS。
+- 通过公网 HTTP 80 访问。
 - FRS 每月免费额度 2,000 次调用，一次签到消耗 2 次。
