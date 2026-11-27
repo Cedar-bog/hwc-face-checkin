@@ -25,7 +25,7 @@ main() {
     build_remote_files
     upload_remote_files
 
-    run_remote_script bootstrap.sh
+    run_remote_script bootstrap.sh "DOCKER_REGISTRY_MIRROR='${DOCKER_REGISTRY_MIRROR:-}'"
     run_remote_script deploy.sh "ADMIN_PASSWORD='$ADMIN_PASSWORD'"
 
     bash "$SCRIPT_DIR/smoke.sh"

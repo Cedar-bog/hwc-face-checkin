@@ -62,6 +62,12 @@ HUAWEICLOUD_SK=
 
 固定配置在 `deploy/config.sh`，生成的密钥在 `.deploy-secrets`，两者都不需要手工编辑。
 
+如果拉取 Docker 镜像很慢，在 `.env` 增加一行华为云 SWR 镜像加速器地址：
+
+```bash
+DOCKER_REGISTRY_MIRROR=从 SWR 控制台复制的地址
+```
+
 ### 3. 部署
 
 ```bash

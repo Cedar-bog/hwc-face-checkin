@@ -90,11 +90,29 @@ fi
 "${DOCKER[@]}" --version
 "${DOCKER[@]}" compose version
 
-if [ ! -f /etc/docker/daemon.json ]; then
-    log "配置 Docker 日志轮转"
-    $SUDO mkdir -p /etc/docker
-    $SUDO tee /etc/docker/daemon.json >/dev/null <<'JSON'
+normalize_mirror() {
+    case "$1" in
+        http://*|https://*) printf '%s' "$1" ;;
+        *) printf 'https://%s' "$1" ;;
+    esac
+}
+
+mirror_json=""
+for mirror in ${DOCKER_REGISTRY_MIRROR:-} ${DOCKER_REGISTRY_MIRRORS:-}; do
+    mirror="$(normalize_mirror "$mirror")"
+    if [ -n "$mirror_json" ]; then
+        mirror_json="$mirror_json, "
+    fi
+    mirror_json="$mirror_json\"$mirror\""
+done
+
+tmp_daemon="$(mktemp)"
+cat > "$tmp_daemon" <<JSON
 {
+  "registry-mirrors": [$mirror_json],
+  "features": {
+    "containerd-snapshotter": false
+  },
   "log-driver": "json-file",
   "log-opts": {
     "max-size": "10m",
@@ -102,7 +120,17 @@ if [ ! -f /etc/docker/daemon.json ]; then
   }
 }
 JSON
+
+$SUDO mkdir -p /etc/docker
+if ! $SUDO cmp -s "$tmp_daemon" /etc/docker/daemon.json; then
+    log "更新 Docker 镜像加速和日志配置"
+    chmod 644 "$tmp_daemon"
+    $SUDO mv "$tmp_daemon" /etc/docker/daemon.json
+    $SUDO chown root:root /etc/docker/daemon.json
     $SUDO systemctl restart docker
+else
+    rm -f "$tmp_daemon"
+    log "Docker 配置未变化"
 fi
 
 log "系统检查完成"
