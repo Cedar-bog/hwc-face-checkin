@@ -20,6 +20,9 @@ def create_app(test_config=None) -> Flask:
 
     db.init_app(app)
     from . import models  # noqa: F401
+    from .auth import bp as auth_bp
+
+    app.register_blueprint(auth_bp)
 
     _configure_logging(app)
 
