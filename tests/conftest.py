@@ -5,6 +5,7 @@ from app import create_app
 from app.extensions import db
 from app.models import Admin
 from app.ratelimit import login_limiter
+from app.services.fake import FakeFaceService, FakeStorage
 
 
 @pytest.fixture(autouse=True)
@@ -15,13 +16,25 @@ def reset_login_limiter():
 
 
 @pytest.fixture()
-def app():
+def fake_face():
+    return FakeFaceService()
+
+
+@pytest.fixture()
+def fake_storage():
+    return FakeStorage()
+
+
+@pytest.fixture()
+def app(fake_face, fake_storage):
     application = create_app(
         {
             "TESTING": True,
             "APP_ENV": "testing",
             "SECRET_KEY": "test-secret",
             "SQLALCHEMY_DATABASE_URI": "sqlite://",
+            "FACE_SERVICE": fake_face,
+            "STORAGE": fake_storage,
         }
     )
     with application.app_context():

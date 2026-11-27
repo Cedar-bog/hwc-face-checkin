@@ -20,9 +20,18 @@ def create_app(test_config=None) -> Flask:
 
     db.init_app(app)
     from . import models  # noqa: F401
+    from .api import persons_bp
     from .auth import bp as auth_bp
 
     app.register_blueprint(auth_bp)
+    app.register_blueprint(persons_bp)
+
+    for config_key, extension_key in (
+        ("FACE_SERVICE", "face_service"),
+        ("STORAGE", "storage"),
+    ):
+        if config_key in app.config:
+            app.extensions[extension_key] = app.config[config_key]
 
     _configure_logging(app)
 

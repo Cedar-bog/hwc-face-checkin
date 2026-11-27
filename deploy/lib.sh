@@ -20,7 +20,7 @@ on_exit() {
     local status=$?
     cleanup
     if [ "$status" -ne 0 ]; then
-        warn "部署或检查失败，退出码 $status"
+        warn "操作失败，退出码 $status"
         if [ -n "${DEPLOY_HOST:-}" ] && [ -n "${REMOTE_DIR:-}" ]; then
             warn "查看远端日志: ssh -p ${SSH_PORT:-22} -i ${DEPLOY_SSH_KEY:-} ${DEPLOY_USER:-root}@${DEPLOY_HOST} \"cd $REMOTE_DIR && docker compose logs --tail=200\""
         fi
@@ -60,8 +60,11 @@ validate_env() {
     require_var DEPLOY_HOST
     require_var DEPLOY_USER
     require_var DEPLOY_SSH_KEY
-    require_var HUAWEICLOUD_AK
-    require_var HUAWEICLOUD_SK
+
+    if [ "${CLOUD_INIT_ENABLED:-0}" = "1" ]; then
+        require_var HUAWEICLOUD_AK
+        require_var HUAWEICLOUD_SK
+    fi
 
     DEPLOY_SSH_KEY="${DEPLOY_SSH_KEY/#\~/$HOME}"
     [ -f "$DEPLOY_SSH_KEY" ] || die "SSH 私钥不存在: $DEPLOY_SSH_KEY"
@@ -189,8 +192,9 @@ TZ=$TZ
 SECRET_KEY=$SECRET_KEY
 DATABASE_URL=mysql+pymysql://$MYSQL_USER:$MYSQL_PASSWORD@db:3306/$MYSQL_DATABASE?charset=utf8mb4
 HUAWEICLOUD_REGION=$REGION
-HUAWEICLOUD_AK=$HUAWEICLOUD_AK
-HUAWEICLOUD_SK=$HUAWEICLOUD_SK
+HUAWEICLOUD_AK=${HUAWEICLOUD_AK:-}
+HUAWEICLOUD_SK=${HUAWEICLOUD_SK:-}
+HUAWEICLOUD_PROJECT_ID=${HUAWEICLOUD_PROJECT_ID:-}
 FRS_ENDPOINT=$FRS_ENDPOINT
 FRS_FACE_SET_NAME=$FACE_SET_NAME
 FRS_SIMILARITY_THRESHOLD=$FRS_SIMILARITY_THRESHOLD

@@ -32,6 +32,7 @@ class Config:
     HUAWEICLOUD_REGION = os.environ.get("HUAWEICLOUD_REGION", "cn-north-4")
     HUAWEICLOUD_AK = os.environ.get("HUAWEICLOUD_AK", "")
     HUAWEICLOUD_SK = os.environ.get("HUAWEICLOUD_SK", "")
+    HUAWEICLOUD_PROJECT_ID = os.environ.get("HUAWEICLOUD_PROJECT_ID", "")
 
     FRS_ENDPOINT = os.environ.get(
         "FRS_ENDPOINT", "frs.cn-north-4.myhuaweicloud.com"

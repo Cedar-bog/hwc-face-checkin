@@ -41,6 +41,24 @@ docker_ready() {
     fi
 }
 
+install_docker_repo() {
+    local repo="$1"
+
+    $SUDO install -m 0755 -d /etc/apt/keyrings
+    $SUDO rm -f /etc/apt/keyrings/docker.gpg
+    curl -fsSL "${repo%/}/gpg" | $SUDO gpg --dearmor -o /etc/apt/keyrings/docker.gpg || return 1
+    $SUDO chmod a+r /etc/apt/keyrings/docker.gpg
+
+    echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] $repo $(. /etc/os-release && echo "$VERSION_CODENAME") stable" \
+        | $SUDO tee /etc/apt/sources.list.d/docker.list >/dev/null
+
+    $SUDO apt-get update -y || return 1
+    DEBIAN_FRONTEND=noninteractive $SUDO apt-get install -y \
+        docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin \
+        || return 1
+    return 0
+}
+
 install_docker() {
     if docker_ready; then
         log "Docker 和 Compose 已安装"
@@ -51,23 +69,10 @@ install_docker() {
     $SUDO apt-get update -y
     DEBIAN_FRONTEND=noninteractive $SUDO apt-get install -y ca-certificates curl gnupg
 
-    $SUDO install -m 0755 -d /etc/apt/keyrings
-    $SUDO rm -f /etc/apt/keyrings/docker.gpg
-
-    local repo="${DOCKER_APT_MIRROR:-https://download.docker.com/linux/ubuntu}"
-    if ! curl -fsSL "${repo%/}/gpg" | $SUDO gpg --dearmor -o /etc/apt/keyrings/docker.gpg; then
-        log "镜像站 GPG 获取失败，改用官方源"
-        repo="https://download.docker.com/linux/ubuntu"
-        curl -fsSL "${repo}/gpg" | $SUDO gpg --dearmor -o /etc/apt/keyrings/docker.gpg
+    if ! install_docker_repo "${DOCKER_APT_MIRROR:-https://download.docker.com/linux/ubuntu}"; then
+        log "镜像站安装失败，改用官方源"
+        install_docker_repo "https://download.docker.com/linux/ubuntu" || die "Docker 安装失败"
     fi
-    $SUDO chmod a+r /etc/apt/keyrings/docker.gpg
-
-    echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] $repo $(. /etc/os-release && echo "$VERSION_CODENAME") stable" \
-        | $SUDO tee /etc/apt/sources.list.d/docker.list >/dev/null
-
-    $SUDO apt-get update -y
-    DEBIAN_FRONTEND=noninteractive $SUDO apt-get install -y \
-        docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
 
     $SUDO systemctl enable --now docker
 }

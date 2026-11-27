@@ -11,12 +11,12 @@
 | 本地推送部署脚本 | 已完成 |
 | 健康检查、MySQL 连接、建表、管理员初始化 | 已完成 |
 | 登录、会话、CSRF | 已完成 |
-| 人员库、FRS、OBS | 待实现 |
+| 人员库、FRS、OBS | 代码完成，待真云联调 |
 | 签到 | 待实现 |
 | 签到记录查询 | 待实现 |
 | 手机端和管理端页面 | 待实现 |
 
-阶段 0 只验证部署链路。`deploy/config.sh` 里的 `CLOUD_INIT_ENABLED` 当前为 0，部署不会访问 FRS 和 OBS。
+阶段 0 只验证部署链路。`deploy/config.sh` 里的 `CLOUD_INIT_ENABLED` 当前为 0，部署不会访问 FRS 和 OBS，`.env` 里的 AK 和 SK 可以先留空。进入人员库联调前，把 `CLOUD_INIT_ENABLED` 改为 1，并填写 AK 和 SK。
 
 ## 部署方式
 
