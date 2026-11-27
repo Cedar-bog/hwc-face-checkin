@@ -35,6 +35,8 @@ def app(fake_face, fake_storage):
             "SQLALCHEMY_DATABASE_URI": "sqlite://",
             "FACE_SERVICE": fake_face,
             "STORAGE": fake_storage,
+            "FRS_MAX_CONCURRENCY": 1,
+            "CHECKIN_IDEMPOTENCY_SECONDS": 60,
         }
     )
     with application.app_context():

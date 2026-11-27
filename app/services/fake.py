@@ -7,13 +7,17 @@ class FakeFaceService:
     def __init__(self):
         self.faces: dict[str, str] = {}
         self.detect_result = [DetectedFace(width=200, height=200, quality=0.9)]
+        self.detect_error = None
         self.search_result: SearchHit | None = None
+        self.search_error = None
         self.deleted: list[str] = []
 
     def ensure_face_set(self) -> None:
         return None
 
     def detect(self, image: bytes) -> list[DetectedFace]:
+        if self.detect_error is not None:
+            raise self.detect_error
         return list(self.detect_result)
 
     def add_face(self, image: bytes, external_image_id: str) -> str:
@@ -22,6 +26,8 @@ class FakeFaceService:
         return face_id
 
     def search(self, image: bytes, threshold: float) -> SearchHit | None:
+        if self.search_error is not None:
+            raise self.search_error
         return self.search_result
 
     def delete_face(self, face_id: str) -> None:

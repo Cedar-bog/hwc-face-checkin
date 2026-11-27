@@ -20,11 +20,12 @@ def create_app(test_config=None) -> Flask:
 
     db.init_app(app)
     from . import models  # noqa: F401
-    from .api import persons_bp
+    from .api import checkin_bp, persons_bp
     from .auth import bp as auth_bp
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(persons_bp)
+    app.register_blueprint(checkin_bp)
 
     for config_key, extension_key in (
         ("FACE_SERVICE", "face_service"),
@@ -32,6 +33,12 @@ def create_app(test_config=None) -> Flask:
     ):
         if config_key in app.config:
             app.extensions[extension_key] = app.config[config_key]
+
+    from .services.concurrency import ConcurrencyLimiter
+
+    app.extensions["frs_limiter"] = ConcurrencyLimiter(
+        app.config["FRS_MAX_CONCURRENCY"]
+    )
 
     _configure_logging(app)
 
