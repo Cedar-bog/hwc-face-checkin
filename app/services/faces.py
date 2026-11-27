@@ -74,22 +74,28 @@ class FrsFaceService:
         timeout: float = 3,
         project_id: str = "",
     ):
-        credentials = BasicCredentials(ak, sk, project_id or None)
+        self._credentials = BasicCredentials(ak, sk, project_id or None)
+        self._region = region
+        self._endpoint = endpoint
+        self.face_set_name = face_set_name
+        self.timeout = timeout
+        self._client = self._build_client(timeout)
+
+    def _build_client(self, timeout: float):
         http_config = HttpConfig(timeout=(timeout, timeout), retry_times=0)
-        self._client = (
+        return (
             FrsClient.new_builder()
-            .with_credentials(credentials)
-            .with_region(FrsRegion.value_of(region))
-            .with_endpoint(endpoint)
+            .with_credentials(self._credentials)
+            .with_region(FrsRegion.value_of(self._region))
+            .with_endpoint(self._endpoint)
             .with_http_config(http_config)
             .build()
         )
-        self.face_set_name = face_set_name
-        self.timeout = timeout
 
     def ensure_face_set(self) -> None:
+        client = self._build_client(max(self.timeout, 15))
         try:
-            self._client.create_face_set(
+            client.create_face_set(
                 CreateFaceSetRequest(
                     body=CreateFaceSetReq(
                         face_set_name=self.face_set_name,
@@ -175,8 +181,9 @@ class FrsFaceService:
             raise
 
     def delete_face_set(self) -> None:
+        client = self._build_client(max(self.timeout, 15))
         try:
-            self._client.delete_face_set(
+            client.delete_face_set(
                 DeleteFaceSetRequest(face_set_name=self.face_set_name)
             )
         except ClientRequestException as exc:
@@ -229,7 +236,12 @@ def _map_client_error(exc: ClientRequestException) -> str:
 
 
 def _is_face_set_conflict(exc: ClientRequestException) -> bool:
-    return exc.status_code == 409 or (exc.error_code or "").endswith("0502")
+    code = exc.error_code or ""
+    return (
+        exc.status_code == 409
+        or code.endswith("0301")
+        or code.endswith("0502")
+    )
 
 
 def build_face_service(config) -> FrsFaceService:
