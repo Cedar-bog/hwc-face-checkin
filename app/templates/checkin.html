@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}人脸签到{% endblock %}
+{% block page_class %}checkin-page{% endblock %}
+{% block content %}
+<section class="card checkin-card">
+  <h1>人脸签到</h1>
+  <p class="muted">拍摄一张正面照片，确保画面中只有你一个人。</p>
+
+  <div class="camera-area" id="camera-area">
+    <img id="preview" alt="待上传照片" hidden>
+    <div id="placeholder" class="camera-placeholder">还没有照片</div>
+  </div>
+
+  <input id="photo-input" type="file" accept="image/*" capture="environment" hidden>
+
+  <div class="actions">
+    <button id="choose" class="secondary" type="button">拍照或选择照片</button>
+    <button id="submit" type="button" disabled>提交签到</button>
+  </div>
+
+  <div id="result" class="result" hidden></div>
+  <p id="message" class="error" role="alert"></p>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/checkin.js') }}"></script>
+{% endblock %}

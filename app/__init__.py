@@ -22,8 +22,10 @@ def create_app(test_config=None) -> Flask:
     from . import models  # noqa: F401
     from .api import checkin_bp, checkins_bp, persons_bp
     from .auth import bp as auth_bp
+    from .pages import bp as pages_bp
 
     app.register_blueprint(auth_bp)
+    app.register_blueprint(pages_bp)
     app.register_blueprint(persons_bp)
     app.register_blueprint(checkin_bp)
     app.register_blueprint(checkins_bp)
