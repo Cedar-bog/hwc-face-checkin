@@ -1,0 +1,12 @@
+.git
+.venv
+.idea
+.env
+.deploy-secrets
+app.env
+tests
+docs
+data
+__pycache__
+*.pyc
+.pytest_cache
