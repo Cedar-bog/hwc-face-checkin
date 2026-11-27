@@ -16,11 +16,11 @@ else
     DOCKER=(sudo docker)
 fi
 
-log "构建镜像"
-"${DOCKER[@]}" compose build
-
 log "启动数据库"
-"${DOCKER[@]}" compose up -d db
+if ! "${DOCKER[@]}" compose up -d --pull never db; then
+    log "本地没有 MySQL 镜像，尝试拉取"
+    "${DOCKER[@]}" compose up -d db
+fi
 
 log "等待数据库健康检查"
 db_id="$("${DOCKER[@]}" compose ps -q db)"
@@ -36,6 +36,9 @@ for i in $(seq 1 60); do
     fi
     sleep 2
 done
+
+log "构建镜像"
+"${DOCKER[@]}" compose build
 
 log "初始化数据库"
 "${DOCKER[@]}" compose run --rm app python scripts/init_db.py
