@@ -19,6 +19,7 @@ from huaweicloudsdkfrs.v2.model import (
     CreateFaceSetReq,
     CreateFaceSetRequest,
     DeleteFaceByFaceIdRequest,
+    DeleteFaceSetRequest,
     DetectFaceByBase64Request,
     FaceDetectBase64Req,
     FaceSearchBase64Req,
@@ -182,6 +183,18 @@ class FrsFaceService:
             if exc.code == "not_found":
                 return
             raise
+
+    def delete_face_set(self) -> None:
+        try:
+            self._client.delete_face_set(
+                DeleteFaceSetRequest(face_set_name=self.face_set_name)
+            )
+        except ClientRequestException as exc:
+            if exc.status_code == 404 or (exc.error_code or "").endswith("0501"):
+                return
+            raise FaceError(_map_client_error(exc), _detail(exc)) from exc
+        except SdkException as exc:
+            raise FaceError("service_unavailable", str(exc)) from exc
 
     def _call(self, func):
         last_error: Exception | None = None

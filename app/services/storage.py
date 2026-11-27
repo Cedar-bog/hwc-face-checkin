@@ -79,6 +79,32 @@ class ObsStorage:
         if result.status >= 300 and result.status != 404:
             raise StorageError("service_unavailable", _detail(result))
 
+    def list_keys(self, prefix: str = "") -> list[str]:
+        keys: list[str] = []
+        marker = None
+        while True:
+            result = self._upload_client.listObjects(
+                self.bucket,
+                prefix=prefix or None,
+                marker=marker,
+                max_keys=1000,
+            )
+            if result.status == 404:
+                return keys
+            if result.status >= 300:
+                raise StorageError("service_unavailable", _detail(result))
+            body = result.body
+            keys.extend(item.key for item in (body.contents or []))
+            if not body.is_truncated:
+                break
+            marker = body.next_marker
+        return keys
+
+    def delete_bucket(self) -> None:
+        result = self._upload_client.deleteBucket(self.bucket)
+        if result.status >= 300 and result.status != 404:
+            raise StorageError("service_unavailable", _detail(result))
+
 
 def _detail(result) -> str:
     status = getattr(result, "status", "?")

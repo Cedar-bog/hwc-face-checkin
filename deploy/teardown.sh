@@ -23,7 +23,11 @@ EOF
     read -r answer
     [ "$answer" = "yes" ] || die "已取消"
 
-    run_remote_script teardown.sh "OBS_BUCKET='$OBS_BUCKET'"
+    local status=0
+    if ! run_remote_script teardown.sh "OBS_BUCKET='$OBS_BUCKET'"; then
+        status=1
+        warn "远端清理未完全成功"
+    fi
 
     cat <<EOF
 
@@ -33,6 +37,7 @@ EOF
 2. 到 FRS 控制台确认人脸库已删除。
 3. 删除 ECS、EIP 和安全组。
 EOF
+    exit "$status"
 }
 
 main "$@"

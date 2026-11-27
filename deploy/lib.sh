@@ -61,9 +61,8 @@ validate_env() {
     require_var DEPLOY_USER
     require_var DEPLOY_SSH_KEY
 
-    if [ "${CLOUD_INIT_ENABLED:-0}" = "1" ]; then
-        require_var HUAWEICLOUD_AK
-        require_var HUAWEICLOUD_SK
+    if [ "${CLOUD_INIT_ENABLED:-0}" = "1" ] && { [ -z "${HUAWEICLOUD_AK:-}" ] || [ -z "${HUAWEICLOUD_SK:-}" ]; }; then
+        warn "HUAWEICLOUD_AK 或 HUAWEICLOUD_SK 未填写，云端初始化会跳过，人员库和签到不可用"
     fi
 
     DEPLOY_SSH_KEY="${DEPLOY_SSH_KEY/#\~/$HOME}"

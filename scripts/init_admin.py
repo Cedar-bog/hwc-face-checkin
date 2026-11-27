@@ -1,8 +1,12 @@
 import os
+import sys
 from datetime import datetime, timezone
+from pathlib import Path
 
 import bcrypt
 from sqlalchemy import select
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from app import create_app
 from app.extensions import db

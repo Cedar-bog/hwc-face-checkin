@@ -17,7 +17,7 @@
 | 手机端和管理端页面 | 已完成，待浏览器实测 |
 | 限流、安全响应头、输入边界 | 已完成 |
 
-阶段 0 只验证部署链路。`deploy/config.sh` 里的 `CLOUD_INIT_ENABLED` 当前为 0，部署不会访问 FRS 和 OBS，`.env` 里的 AK 和 SK 可以先留空。进入人员库联调前，把 `CLOUD_INIT_ENABLED` 改为 1，并填写 AK 和 SK。
+AK 和 SK 可以先留空，此时部署仍能完成，`/healthz` 和登录可用，但人员库、签到和云资源初始化会跳过。填写 AK 和 SK 后重新执行部署，脚本会自动创建 OBS 桶和 FRS 人脸库。
 
 ## 部署方式
 
@@ -97,7 +97,7 @@ bash deploy/install.sh
 bash deploy/teardown.sh
 ```
 
-脚本清理容器和数据库卷。ECS、EIP、安全组需要到控制台手工删除。
+脚本清理容器、数据库卷、OBS 桶和 FRS 人脸库。ECS、EIP、安全组需要到控制台手工删除。
 
 ## 本地测试
 
