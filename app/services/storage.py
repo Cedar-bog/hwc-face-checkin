@@ -49,7 +49,7 @@ class ObsStorage:
         result = self._upload_client.headBucket(self.bucket)
         if result.status == 404:
             result = self._upload_client.createBucket(self.bucket, location=self.region)
-            if result.status >= 300 and result.status != 409:
+            if result.status >= 300:
                 raise StorageError("service_unavailable", _detail(result))
             return
         if result.status >= 300:
