@@ -90,7 +90,9 @@ def create_app(test_config=None) -> Flask:
             "script-src 'self'; style-src 'self'; connect-src 'self'; "
             "form-action 'self'",
         )
-        if request.path.startswith(("/api/", "/admin", "/login")):
+        if request.path == "/" or request.path.startswith(
+                ("/api/", "/admin", "/login", "/account")
+        ):
             response.headers["Cache-Control"] = "no-store"
         return response
 

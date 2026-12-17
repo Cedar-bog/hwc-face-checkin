@@ -150,6 +150,26 @@ button:disabled {
   margin-top: 16px;
 }
 
+.participant-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.primary-link {
+  padding: 12px 18px;
+  border-radius: 10px;
+  background: var(--primary);
+  color: #fff;
+  text-decoration: none;
+}
+
+.primary-link:hover {
+  background: var(--primary-dark);
+}
+
 .camera-area {
   position: relative;
   aspect-ratio: 4 / 3;

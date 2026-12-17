@@ -11,15 +11,16 @@
         <div id="placeholder" class="camera-placeholder">还没有照片</div>
     </div>
 
-    <input id="photo-input" type="file" accept="image/*" capture="environment" hidden>
+    <input id="photo-input" type="file" accept="image/*" hidden>
 
     <div class="actions">
-        <button id="choose" class="secondary" type="button">拍照或选择照片</button>
+        <button id="choose-photo" class="secondary" type="button">拍照或选择照片</button>
         <button id="submit" type="button" disabled>提交签到</button>
     </div>
 
     <div id="result" class="result" hidden></div>
     <p id="message" class="error" role="alert"></p>
+    <a href="{{ url_for('pages.home') }}">返回首页</a>
 </section>
 {% endblock %}
 {% block scripts %}

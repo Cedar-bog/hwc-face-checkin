@@ -40,6 +40,21 @@ class Person(db.Model):
         passive_deletes=True,
         lazy="select",
     )
+    account = db.relationship(
+        "ParticipantAccount", back_populates="person", uselist=False,
+        cascade="all, delete-orphan",
+    )
+
+
+class ParticipantAccount(db.Model):
+    __tablename__ = "participant_account"
+
+    person_id = db.Column(
+        _bigint_pk(), db.ForeignKey("person.id", ondelete="CASCADE"),
+        primary_key=True, autoincrement=False,
+    )
+    password_hash = db.Column(db.String(100), nullable=False)
+    person = db.relationship("Person", back_populates="account")
 
 
 class Checkin(db.Model):

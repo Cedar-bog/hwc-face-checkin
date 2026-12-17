@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}我的签到{% endblock %}
+{% block content %}
+<section class="card narrow">
+    <h1>我的签到</h1>
+    <p>{{ person.name }}（{{ person.student_no }}）</p>
+    {% if records.items %}
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>签到时间（北京时间）</th></tr></thead>
+            <tbody>
+            {% for record in records.items %}
+            {% set timestamp = to_iso(record.created_at) %}
+            <tr><td><time datetime="{{ timestamp }}">{{ timestamp[:19] | replace("T", " ") }}</time></td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="muted">当前没有签到记录。</p>
+    {% endif %}
+    {% if records.has_prev or records.has_next %}
+    <nav class="pager" aria-label="签到记录分页">
+        {% if records.has_prev %}
+        <a href="{{ url_for('pages.my_checkins', page=records.prev_num) }}">上一页</a>
+        {% endif %}
+        {% if records.has_next %}
+        <a href="{{ url_for('pages.my_checkins', page=records.next_num) }}">下一页</a>
+        {% endif %}
+    </nav>
+    {% endif %}
+    <nav class="participant-links" aria-label="账户导航">
+        <a href="{{ url_for('pages.checkin_page') }}">拍照签到</a>
+        <form method="post" action="{{ url_for('pages.participant_logout') }}">
+            <input type="hidden" name="form_token" value="{{ form_token }}">
+            <button class="secondary" type="submit">退出登录</button>
+        </form>
+    </nav>
+</section>
+{% endblock %}

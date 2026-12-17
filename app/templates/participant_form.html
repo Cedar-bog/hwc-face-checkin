@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% set title = "注册" if registering else "登录" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<section class="card narrow">
+    <h1>{{ title }}</h1>
+    {% if not registering and request.args.get("registered") == "1" %}
+    <p class="success" role="status">注册成功，请用学号和密码登录。</p>
+    {% endif %}
+    <form method="post" {% if registering %}enctype="multipart/form-data"{% endif %}>
+        <input type="hidden" name="form_token" value="{{ form_token }}">
+        {% if registering %}
+        <label>姓名
+            <input name="name" maxlength="32" autocomplete="name" value="{{ request.form.get('name', '') }}" required>
+        </label>
+        {% endif %}
+        <label>学号
+            <input name="student_no" maxlength="32" autocomplete="username" value="{{ request.form.get('student_no', '') }}" required>
+        </label>
+        {% if registering %}
+        <label>班级或部门
+            <input name="dept" maxlength="64" value="{{ request.form.get('dept', '') }}">
+        </label>
+        {% endif %}
+        <label>密码
+            <input name="password" type="password" {% if registering %}minlength="8"{% endif %}
+                   autocomplete="{{ 'new-password' if registering else 'current-password' }}" required>
+        </label>
+        {% if registering %}
+        <label>标准人脸照
+            <input name="photo" type="file" accept="image/*" required>
+        </label>
+        {% endif %}
+        <button type="submit">{{ title }}</button>
+        {% if error %}
+        <p class="error" role="alert">{{ error }}</p>
+        {% endif %}
+    </form>
+    <nav class="participant-links" aria-label="账户导航">
+        <a href="{{ url_for('pages.home') }}">返回首页</a>
+        {% if registering %}
+        <a href="{{ url_for('pages.participant_login') }}">登录</a>
+        {% else %}
+        <a href="{{ url_for('pages.register') }}">注册</a>
+        {% endif %}
+    </nav>
+</section>
+{% endblock %}

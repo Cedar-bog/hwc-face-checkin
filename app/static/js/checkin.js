@@ -1,5 +1,5 @@
 const photoInput = document.getElementById("photo-input");
-const chooseButton = document.getElementById("choose");
+const choosePhotoButton = document.getElementById("choose-photo");
 const submitButton = document.getElementById("submit");
 const preview = document.getElementById("preview");
 const placeholder = document.getElementById("placeholder");
@@ -11,10 +11,13 @@ let previewUrl = null;
 let retryActive = false;
 let retryTimer = null;
 
-chooseButton.addEventListener("click", () => photoInput.click());
+choosePhotoButton.addEventListener("click", () => {
+    photoInput.value = "";
+    photoInput.click();
+});
 
 photoInput.addEventListener("change", () => {
-    const file = photoInput.files && photoInput.files[0];
+    const file = photoInput.files[0];
     if (!file) {
         return;
     }
@@ -127,7 +130,7 @@ function canvasToBlob(canvas, quality) {
 
 function setBusy(busy) {
     submitButton.disabled = busy || !selectedFile || retryActive;
-    chooseButton.disabled = busy;
+    choosePhotoButton.disabled = busy;
     submitButton.textContent = busy ? "识别中..." : "提交签到";
 }
 
