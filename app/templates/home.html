@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}人脸签到{% endblock %}
+{% block content %}
+<section class="card narrow">
+    <h1>人脸签到</h1>
+    <nav class="participant-links" aria-label="签到和账户">
+        <a class="primary-link" href="{{ url_for('pages.checkin_page') }}">拍照签到</a>
+        {% if person %}
+        <a href="{{ url_for('pages.my_checkins') }}">我的签到</a>
+        {% else %}
+        <a href="{{ url_for('pages.register') }}">注册</a>
+        <a href="{{ url_for('pages.participant_login') }}">登录</a>
+        {% endif %}
+    </nav>
+</section>
+{% endblock %}

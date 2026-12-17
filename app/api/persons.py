@@ -5,7 +5,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
 from ..extensions import db
-from ..models import Person
+from ..models import ParticipantAccount, Person
 from ..services import get_face_service, get_storage
 from ..services.faces import FaceError
 from ..services.images import ImageError, normalize_image
@@ -48,6 +48,10 @@ def list_persons():
 
 @bp.post("/persons")
 def create_person():
+    return enroll_person()
+
+
+def enroll_person(password_hash: str | None = None):
     name = (request.form.get("name") or "").strip()
     student_no = (request.form.get("student_no") or "").strip()
     dept = (request.form.get("dept") or "").strip() or None
@@ -113,6 +117,8 @@ def create_person():
         face_id=face_id,
         image_key=image_key,
     )
+    if password_hash is not None:
+        person.account = ParticipantAccount(password_hash=password_hash)
     db.session.add(person)
     try:
         db.session.commit()
@@ -128,6 +134,8 @@ def create_person():
         current_app.logger.exception("create person failed")
         return jsonify(error="internal_error"), 500
 
+    if password_hash is not None:
+        return jsonify(student_no=person.student_no), 201
     return jsonify(person_dict(person, storage)), 201
 
 
